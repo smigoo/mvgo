@@ -1,0 +1,184 @@
+{
+  "specVersion": "v1.0.22",
+  "checkedAt": "2026-11-20T18:58:08.250Z",
+  "components": [
+    {
+      "dirName": "rawgen-max-1795200529888-ca4c",
+      "totalChecks": 24,
+      "passCount": 7,
+      "failCount": 17,
+      "warningCount": 0,
+      "results": [
+        {
+          "id": "M1-1",
+          "name": "componentId规范",
+          "passed": false,
+          "level": "error",
+          "message": "componentId 缺失"
+        },
+        {
+          "id": "M1-2",
+          "name": "componentName长度",
+          "passed": false,
+          "level": "error",
+          "message": "\"\" 长度 0，要求 2-50 字符"
+        },
+        {
+          "id": "M1-3",
+          "name": "version格式",
+          "passed": false,
+          "level": "error",
+          "message": "\"\" 不符合规范，应为 v1.0.0"
+        },
+        {
+          "id": "M2-1",
+          "name": "必要文件存在性",
+          "passed": false,
+          "level": "error",
+          "message": "缺少：package/index.vue、declare.json、declare.js、component.js"
+        },
+        {
+          "id": "M2-2",
+          "name": "mc-preview.png存在",
+          "passed": false,
+          "level": "error",
+          "message": "resources/images/mc-preview.png 不存在"
+        },
+        {
+          "id": "M2-3",
+          "name": "css-vars.js存在性",
+          "passed": false,
+          "level": "error",
+          "message": "resources/config/css-vars.js 不存在（必须配置）"
+        },
+        {
+          "id": "M2-4",
+          "name": "themes目录结构",
+          "passed": false,
+          "level": "error",
+          "message": "themes/ 缺少：theme-vars.less"
+        },
+        {
+          "id": "M2-5",
+          "name": "resources/styles/index.less存在",
+          "passed": false,
+          "level": "error",
+          "message": "resources/styles/index.less 不存在（必须配置）"
+        },
+        {
+          "id": "M3-1",
+          "name": "declare.json必填字段",
+          "passed": false,
+          "level": "error",
+          "message": "缺少：componentId、componentName、version、attribute.aspectRatio、businessEvents、businessStatuses、themeConfig（至少一个主题）"
+        },
+        {
+          "id": "M3-12",
+          "name": "内容布局存在性",
+          "passed": false,
+          "level": "error",
+          "message": "layoutConfig.list 至少需要一个布局配置"
+        },
+        {
+          "id": "M3-13",
+          "name": "dark主题配置",
+          "passed": false,
+          "level": "error",
+          "message": "themeConfig.list 中必须包含 key=\"dark\" 的主题"
+        },
+        {
+          "id": "M3-14",
+          "name": "废弃字段",
+          "passed": true,
+          "level": "warning",
+          "message": "通过"
+        },
+        {
+          "id": "M4-1",
+          "name": "declare.js格式",
+          "passed": false,
+          "level": "error",
+          "message": "declare.js 未使用 $createMcDeclare"
+        },
+        {
+          "id": "M4-2",
+          "name": "declare.js传入cssVars",
+          "passed": false,
+          "level": "error",
+          "message": "declare.js 未传入 cssVars（css-vars.js 为必须项）"
+        },
+        {
+          "id": "M4-3",
+          "name": "component.js格式",
+          "passed": false,
+          "level": "error",
+          "message": "component.js 未导出 ./package/index.vue"
+        },
+        {
+          "id": "M4-4",
+          "name": "css-vars.js导出结构",
+          "passed": false,
+          "level": "error",
+          "message": "css-vars.js 缺少导出：common"
+        },
+        {
+          "id": "M4-5",
+          "name": "index.less引入主题文件",
+          "passed": true,
+          "level": "error",
+          "message": "通过"
+        },
+        {
+          "id": "M4-6",
+          "name": "index.less被引用",
+          "passed": false,
+          "level": "error",
+          "message": "resources/styles/index.less 未在 package/ 文件中引用"
+        },
+        {
+          "id": "M5-1",
+          "name": "<base-panel>包裹",
+          "passed": false,
+          "level": "error",
+          "message": "package/index.vue 未使用 <base-panel> 包裹"
+        },
+        {
+          "id": "M5-2",
+          "name": "$mcComponentBuilder只调用一次",
+          "passed": true,
+          "level": "error",
+          "message": "通过"
+        },
+        {
+          "id": "M5-3",
+          "name": "禁用API检查",
+          "passed": true,
+          "level": "error",
+          "message": "通过"
+        },
+        {
+          "id": "M5-8",
+          "name": "base-panel背景色限制",
+          "passed": true,
+          "level": "error",
+          "message": "通过"
+        },
+        {
+          "id": "M5-9",
+          "name": "第一子元素背景色限制",
+          "passed": true,
+          "level": "error",
+          "message": "通过"
+        },
+        {
+          "id": "M5-10",
+          "name": "硬编码颜色",
+          "passed": true,
+          "level": "warning",
+          "message": "通过"
+        }
+      ],
+      "canRelease": false
+    }
+  ]
+}
