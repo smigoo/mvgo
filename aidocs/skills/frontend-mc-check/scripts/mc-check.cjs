@@ -330,6 +330,71 @@ function checkM2(dir, declare) {
     }
   }
 
+  // M2-9（2026-11-22）：图片引用落位 —— package/** 内静态 import 的图片，按微码运行时的
+  //   **真实解析链**归一后，必须落在组件根 resources/images/ 且文件存在。
+  //
+  //   解析链单一来源（缺一不可，两处都是实测代码，非推测）：
+  //     ① vue3-sfc-loader 默认 pathResolve：相对请求 relPath 以 '.' 开头时
+  //        path = posix.normalize(posix.join(posix.dirname(importer), relPath))；
+  //     ② 本项目 loadVue3Runtime.resolveRelPath：剥掉结果的前导 '../'（越根救回），
+  //        最终 URL = `${componentRoot}/${归一结果}`。
+  //   ⇒ 因此「相对深度」只在**未越根**时有害（join 落进不存在的目录）；越根的写法会被
+  //     ②救回。判据必须复刻这条链，否则会对「越根但可解析」的组件误报。
+  //
+  //   目标目录 = resources/images/：微码规范（MC-001/MC-005、lite.service 提示词「只能引用
+  //   清单中的 ../resources/images/*」）唯一允许的图片目录，也是生成端 getMcImgUrl /
+  //   pipeline-v2 落位分流的目标目录。
+  //   历史病灶：rawgen V2 把切图落 package/assets/slices/ 且 slices.js import 该目录 ⇒
+  //     既不在规范目录（微码平台取不到 ⇒ 真机实锤「mc 用不上静态资源」），
+  //     深度写法又是按「package/utils/ 到组件根」硬算的。
+  //   判据单一来源：本条与 backend-node adapters/microcode/gate.js res:slice-path、
+  //     pipeline-v2 落位分流三处同源，任一改动必须同轮同步。
+  {
+    const imgErrors = []
+    const IMG_RE = /import\s+(?:\w+\s*,\s*)?(?:\{[^}]*\}\s*,\s*)?(\w+)\s+from\s+['"]([^'"]+\.(?:png|jpg|jpeg|gif|svg|webp))['"]/g
+    // 复刻加载器解析链（见上方 ①②）：非相对引用原样返回；相对引用 join+normalize 后剥前导 '../'
+    const normLikeLoader = (importerRel, rel) => {
+      const relPosix = rel.split(path.sep).join('/')
+      if (!relPosix.startsWith('.')) return relPosix.replace(/^\/+/, '')
+      const joined = path.posix.normalize(
+        path.posix.join(path.posix.dirname(importerRel.split(path.sep).join('/')), relPosix)
+      )
+      return joined.replace(/^(\.\.\/)+/, '')
+    }
+    const collect = (relDir) => {
+      const abs = path.join(dir, relDir)
+      if (!fs.existsSync(abs)) return
+      for (const ent of fs.readdirSync(abs, { withFileTypes: true })) {
+        const rel = path.join(relDir, ent.name)
+        if (ent.isDirectory()) {
+          collect(rel)
+          continue
+        }
+        if (!/\.(vue|js)$/.test(ent.name)) continue
+        const src = fs.readFileSync(path.join(dir, rel), 'utf8')
+        IMG_RE.lastIndex = 0
+        let m
+        while ((m = IMG_RE.exec(src))) {
+          const norm = normLikeLoader(rel, m[2])
+          if (!norm.startsWith('resources/images/')) {
+            imgErrors.push(`${rel}: 图片 import "${m[2]}" 未落 resources/images/（解析为 ${norm}）`)
+          } else if (!fs.existsSync(path.join(dir, norm))) {
+            imgErrors.push(`${rel}: 图片 "${m[2]}" 不存在（${norm}）`)
+          }
+        }
+      }
+    }
+    collect('package')
+    results.push(
+      issue(
+        'M2-9',
+        '切片图片引用落位',
+        imgErrors.length === 0,
+        imgErrors.length ? imgErrors.slice(0, 3).join('；') : '通过'
+      )
+    )
+  }
+
   return results
 }
 
